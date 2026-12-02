@@ -10,6 +10,7 @@ router = APIRouter(tags=["在线灯"])
 class LampIn(BaseModel):
     device_id: int
     lamp: str
+    note: str | None = None
 
 
 @router.get("/在线灯")
@@ -26,17 +27,29 @@ def set_lamp(body: LampIn):
         d = conn.execute("SELECT * FROM devices WHERE id=?", (body.device_id,)).fetchone()
         if not d:
             raise HTTPException(404, "设备不存在")
+        ts = now_iso()
         row = conn.execute("SELECT id FROM online_lamps WHERE device_id=?", (body.device_id,)).fetchone()
         if row:
             conn.execute(
                 "UPDATE online_lamps SET lamp=?, updated_at=? WHERE device_id=?",
-                (body.lamp, now_iso(), body.device_id),
+                (body.lamp, ts, body.device_id),
             )
         else:
             conn.execute(
                 "INSERT INTO online_lamps(device_id, lamp, updated_at) VALUES (?,?,?)",
-                (body.device_id, body.lamp, now_iso()),
+                (body.device_id, body.lamp, ts),
             )
+        # 拨灯是灯轨旁路动作（不校验凭证/入网态），留核读痕以便与吊销收口对拍，
+        # 但它绝不回写凭证或入网态 —— 无证拨亮/吊销后旁路拨亮另题，不得混账。
+        conn.execute(
+            "INSERT INTO verify_proj(kind, ref_id, projection, at) VALUES ('在线灯', ?, ?, ?)",
+            (
+                body.device_id,
+                f"拨灯→{body.lamp}·设备{body.device_id}({d['join_state']})"
+                + (f"·{body.note}" if body.note else ""),
+                ts,
+            ),
+        )
         return row_dict(
             conn.execute("SELECT * FROM online_lamps WHERE device_id=?", (body.device_id,)).fetchone()
         )

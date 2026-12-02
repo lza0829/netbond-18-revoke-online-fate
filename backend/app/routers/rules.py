@@ -12,6 +12,7 @@ class RulesIn(BaseModel):
     contend: str | None = None
     rollback_default: str | None = None
     rotate_policy: str | None = None
+    revoke_mode: str | None = None
 
 
 @router.get("/配网规")
@@ -28,8 +29,11 @@ def set_rules(body: RulesIn):
         contend = body.contend or cur["contend"]
         rollback_default = body.rollback_default or cur["rollback_default"]
         rotate_policy = body.rotate_policy or cur["rotate_policy"]
+        revoke_mode = body.revoke_mode or cur["revoke_mode"]
+        if revoke_mode not in ("只废证", "带动熄"):
+            raise HTTPException(400, "吊销口径 revoke_mode 只能是「只废证」或「带动熄」")
         conn.execute(
-            "UPDATE join_rules SET window_sec=?, contend=?, rollback_default=?, rotate_policy=? WHERE id=1",
-            (window_sec, contend, rollback_default, rotate_policy),
+            "UPDATE join_rules SET window_sec=?, contend=?, rollback_default=?, rotate_policy=?, revoke_mode=? WHERE id=1",
+            (window_sec, contend, rollback_default, rotate_policy, revoke_mode),
         )
         return row_dict(conn.execute("SELECT * FROM join_rules WHERE id=1").fetchone())

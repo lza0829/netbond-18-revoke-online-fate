@@ -104,7 +104,27 @@ def init_schema(conn: sqlite3.Connection) -> None:
           window_sec INTEGER NOT NULL DEFAULT 120,
           contend TEXT NOT NULL DEFAULT '互斥拒开',
           rollback_default TEXT NOT NULL DEFAULT '收回凭证',
-          rotate_policy TEXT NOT NULL DEFAULT '旧证即废'
+          rotate_policy TEXT NOT NULL DEFAULT '旧证即废',
+          revoke_mode TEXT NOT NULL DEFAULT '只废证'
+        );
+        CREATE TABLE IF NOT EXISTS revocation_orders (
+          id INTEGER PRIMARY KEY,
+          cred_id INTEGER NOT NULL,
+          device_id INTEGER NOT NULL,
+          arm TEXT NOT NULL,
+          stage TEXT NOT NULL DEFAULT '证废',
+          status TEXT NOT NULL DEFAULT '半截',
+          snapshot_json TEXT,
+          receipt_json TEXT,
+          note TEXT,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
         );
         """
     )
+    # 旧库补列：吊销分叉口径（只废证 / 带动熄）
+    rule_cols = {r["name"] for r in conn.execute("PRAGMA table_info(join_rules)").fetchall()}
+    if "revoke_mode" not in rule_cols:
+        conn.execute(
+            "ALTER TABLE join_rules ADD COLUMN revoke_mode TEXT NOT NULL DEFAULT '只废证'"
+        )

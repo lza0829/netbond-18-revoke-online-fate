@@ -117,6 +117,61 @@ button.ghost {
 button.warn {
   background: var(--coral);
 }
+button.revoke-btn {
+  min-width: 4.6rem;
+  padding: 0.4rem 0.7rem;
+}
+button.rollback-btn {
+  min-width: 5.6rem;
+  background: #d98324;
+}
+button.rollback-btn:not(:disabled):hover {
+  background: #c2701a;
+}
+button:disabled,
+button[disabled] {
+  background: #b9c6cd;
+  color: rgba(255, 255, 255, 0.85);
+  cursor: not-allowed;
+  opacity: 0.72;
+  box-shadow: none;
+}
+button:not(:disabled):hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+.receipt {
+  border: 1px solid rgba(0, 168, 154, 0.35);
+  background: rgba(0, 168, 154, 0.08);
+  border-radius: 12px;
+  padding: 0.6rem 0.8rem;
+  margin: 0 0 0.85rem;
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+.receipt-half {
+  border-color: rgba(232, 93, 76, 0.45);
+  background: rgba(232, 93, 76, 0.09);
+}
+.fork-note {
+  margin-top: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 12px;
+  background: rgba(22, 48, 60, 0.06);
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.7;
+}
+.fork-note b { color: var(--ink); }
+.arm-pick { display: flex; align-items: center; gap: 0.45rem; font-weight: 700; font-size: 0.9rem; }
+.hint { color: var(--muted); font-size: 0.82rem; }
+.sub-h { margin-top: 1.4rem !important; }
+.muted { color: var(--muted); }
+.pill.ghost-pill {
+  background: rgba(22, 48, 60, 0.1);
+  color: var(--muted);
+}
+tr.row-dead { opacity: 0.72; }
 .err {
   color: var(--coral);
   font-family: var(--mono);
